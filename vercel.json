@@ -9,7 +9,6 @@
   "routes": [
     {
       "src": "/api/(.*)",
-      "methods": ["POST", "OPTIONS", "GET"],
       "dest": "/api/$1"
     }
   ]
