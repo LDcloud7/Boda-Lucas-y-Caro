@@ -343,8 +343,8 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         
         try {
-            // ENVÍO REAL al backend que guarda en Notion
-            const response = await fetch('https://api-boda-lucas-caro.vercel.app/api/confirm', {
+            // ENVÍO REAL al backend que guarda en Notion - ENLACE ACTUALIZADO
+            const response = await fetch('https://boda-lucas-y-caro.vercel.app/api/confirm', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -412,6 +412,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('errorMessage').innerHTML = `
                 <strong>Ha ocurrido un error</strong> al procesar tu confirmación. 
                 <p>Por favor, intenta nuevamente o contacta directamente con Lucas y Caro.</p>
+                <p><em>Error técnico: ${error.message}</em></p>
             `;
         } finally {
             // Ocultar loading y habilitar botón
