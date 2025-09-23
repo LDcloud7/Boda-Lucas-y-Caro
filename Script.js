@@ -343,11 +343,20 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         
         try {
-            // SIMULACIÓN DE ENVÍO (por ahora)
-            console.log('Datos a enviar:', formData);
+            // ENVÍO REAL al backend que guarda en Notion
+            const response = await fetch('https://api-boda-lucas-caro.vercel.app/api/confirm', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
             
-            // Simular envío a servidor
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            const result = await response.json();
+            
+            if (!result.success) {
+                throw new Error(result.error);
+            }
             
             // Mostrar mensaje de éxito personalizado
             const confirmationDetails = document.getElementById('confirmationDetails');
@@ -355,6 +364,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 let detailsHTML = `
                     <p>Hemos registrado que <strong>sí asistirás</strong> a nuestra boda.</p>
                     <p><strong>Preferencias alimentarias para ti:</strong> ${mainGuestDiets.join(', ')}</p>
+                    <p>✅ <strong>¡Confirmación guardada correctamente en nuestro sistema!</strong></p>
                 `;
                 
                 if (hasCompanion && companions.length > 0) {
@@ -371,6 +381,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 confirmationDetails.innerHTML = `
                     <p>Hemos registrado que <strong>no podrás asistir</strong> a nuestra boda.</p>
                     <p>Lamentamos mucho tu ausencia y te agradecemos por avisarnos.</p>
+                    <p>✅ <strong>¡Confirmación guardada correctamente en nuestro sistema!</strong></p>
                 `;
             }
             
@@ -386,12 +397,24 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Restablecer selecciones
             document.querySelector('input[name="hasCompanion"][value="no"]').checked = true;
-            document.querySelectorAll('input[value="ninguna"]').forEach(cb => cb.checked = true);
+            document.querySelectorAll('input[value="ninguna"]').forEach(cb => {
+                cb.checked = true;
+                cb.disabled = false;
+            });
+            document.querySelectorAll('input:not([value="ninguna"])').forEach(cb => {
+                cb.checked = false;
+                cb.disabled = false;
+            });
             
         } catch (error) {
             console.error('Error:', error);
             document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('errorMessage').innerHTML = `
+                <strong>Ha ocurrido un error</strong> al procesar tu confirmación. 
+                <p>Por favor, intenta nuevamente o contacta directamente con Lucas y Caro.</p>
+            `;
         } finally {
+            // Ocultar loading y habilitar botón
             document.getElementById('loading').style.display = 'none';
             document.getElementById('submitBtn').disabled = false;
         }
