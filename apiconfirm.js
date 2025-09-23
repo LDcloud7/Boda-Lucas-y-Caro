@@ -1,12 +1,7 @@
-// api/confirm.js
 const { Client } = require('@notionhq/client');
 
-const notion = new Client({ 
-  auth: process.env.NOTION_TOKEN 
-});
-
 module.exports = async (req, res) => {
-  // Permitir CORS
+  // Configurar CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -20,90 +15,64 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { name, willAttend, hasCompanion, mainGuestDiets, companions, message } = req.body;
+    const notion = new Client({ 
+      auth: process.env.NOTION_TOKEN 
+    });
 
-    // Validaciones básicas
-    if (!name) {
-      return res.status(400).json({ error: 'El nombre es requerido' });
+    const data = req.body;
+    
+    if (!data.name) {
+      return res.status(400).json({ error: 'Nombre requerido' });
     }
 
     // Preparar datos para Notion
-    const companionNames = companions.map(c => c.name).join(', ');
-    const companionDiets = companions.map(c => `${c.name}: ${c.diets.join(', ')}`).join('; ');
+    const companionNames = data.companions?.map(c => c.name).join(', ') || 'Ninguno';
+    const companionDiets = data.companions?.map(c => `${c.name}: ${c.diets.join(', ')}`).join('; ') || 'Ninguna';
 
-    // Crear página en Notion
+    // Guardar en Notion
     const response = await notion.pages.create({
       parent: { database_id: process.env.NOTION_DATABASE_ID },
       properties: {
         'Nombre': {
           title: [
-            {
-              text: {
-                content: name
-              }
-            }
+            { text: { content: data.name } }
           ]
         },
         'Asistencia': {
-          select: {
-            name: willAttend ? 'Sí' : 'No'
-          }
+          select: { name: data.willAttend ? 'Sí' : 'No' }
         },
         'Acompañantes': {
           rich_text: [
-            {
-              text: {
-                content: hasCompanion ? companionNames : 'Ninguno'
-              }
-            }
+            { text: { content: companionNames } }
           ]
         },
-        'Preferencias Alimentarias': {
+        'Preferencias': {
           rich_text: [
-            {
-              text: {
-                content: mainGuestDiets.join(', ')
-              }
-            }
-          ]
-        },
-        'Preferencias Acompañantes': {
-          rich_text: [
-            {
-              text: {
-                content: companionDiets || 'Ninguna'
-              }
-            }
+            { text: { content: data.mainGuestDiets.join(', ') } }
           ]
         },
         'Mensaje': {
           rich_text: [
-            {
-              text: {
-                content: message || 'Sin mensaje'
-              }
-            }
+            { text: { content: data.message || 'Sin mensaje' } }
           ]
         },
-        'Fecha de Confirmación': {
-          date: {
-            start: new Date().toISOString().split('T')[0]
-          }
+        'Fecha': {
+          date: { start: new Date().toISOString().split('T')[0] }
         }
       }
     });
 
-    res.status(200).json({
-      success: true,
-      message: 'Confirmación guardada exitosamente en Notion',
-      id: response.id
+    res.json({ 
+      success: true, 
+      message: '✅ Confirmación guardada en Notion',
+      id: response.id 
     });
 
   } catch (error) {
-    console.error('Error al guardar en Notion:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor al guardar en Notion'
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      error: 'Error al guardar. Por favor, contacta a Lucas y Caro.' 
     });
   }
 };
