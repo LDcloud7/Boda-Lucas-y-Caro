@@ -1,26 +1,16 @@
 {
-  "functions": {
-    "api/confirm.js": {
-      "runtime": "@vercel/node@1"
-    }
-  },
-  "headers": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Access-Control-Allow-Origin", 
-          "value": "*"
-        },
-        {
-          "key": "Access-Control-Allow-Methods",
-          "value": "POST, OPTIONS"
-        },
-        {
-          "key": "Access-Control-Allow-Headers",
-          "value": "Content-Type"
-        }
-      ]
+      "src": "api/confirm.js",
+      "use": "@vercel/node@2.15.3"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "methods": ["POST", "OPTIONS", "GET"],
+      "dest": "/api/$1"
     }
   ]
 }
